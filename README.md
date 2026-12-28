@@ -96,7 +96,7 @@ Sections, top to bottom:
 4. **root** (the workspace root itself, if it is a repo)
 5. **scan** under the workspace root (section label = that path)
 
-Type to filter by name or path. **Git rows:** branch · `*` dirty · `↑N` ahead · remembered agent. Selection is a full-width surface with a `▌` accent bar.
+Press `/` to filter by name or path. **Git rows:** branch · `*` dirty · `↑N` ahead · remembered agent. Selection is a full-width surface with a `▌` accent bar.
 
 Demo mode (`MC_DEMO=1 t0` / `MC_MOCK=1`) uses the **same section order** with fake repos under `~/work/…` and skips splash.
 
@@ -105,13 +105,13 @@ Demo mode (`MC_DEMO=1 t0` / `MC_MOCK=1`) uses the **same section order** with fa
 | Key | Does |
 |-----|------|
 | **enter** | Open selected workspace with agent |
-| **`.`** | Resume last workspace + agent (filter empty) |
-| **space** | Toggle favorite (`★`) (filter empty) |
-| **1–9** | Pick agent chip |
+| **`.`** | Resume last workspace + agent (filter closed) |
+| **space** | Toggle favorite (`★`) (filter closed) |
+| **1–9** | Pick agent chip (filter closed) |
 | **n** | New Project popup |
 | **s** | Settings |
 | **?** | Full keymap overlay |
-| type | Filter by name or path · **esc** clears |
+| **`/`** | Filter by name or path — every key is text until **esc** (letters that aren't shortcuts also start it) |
 | **tab** / ←→ | Move between agent chips |
 | ↑↓ / wheel | Move through workspaces |
 
@@ -135,7 +135,7 @@ Missing CLIs are **dimmed**. **Hover** a dim chip (or press its number / enter) 
 
 **Settings (`s`)** — splash, default agent, IDE for `e`, UI theme (`auto` / `dark` / `light`), workspace root picker.
 
-**Side actions** (filter empty)
+**Side actions** (filter closed)
 
 | Key | Does |
 |-----|------|

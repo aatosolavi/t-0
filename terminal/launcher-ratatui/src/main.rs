@@ -7,6 +7,7 @@ mod settings_ui;
 mod theme;
 mod git_meta;
 mod discover;
+mod picker_keys;
 
 use std::{
     collections::{HashMap, HashSet},
@@ -70,7 +71,7 @@ const TIPS: &[&str] = &[
     "1-9 picks an agent without leaving the list",
     "n creates a project · s opens settings",
     "? shows the full keymap",
-    "type to filter by name or path",
+    "/ filters by name or path — every key is text until esc",
     "MC_DEMO=1 t0 — screenshot-friendly fake workspaces",
     "hover a missing agent chip to install",
     "theme: Settings → UI theme (auto / light / dark)",
@@ -310,6 +311,7 @@ impl Default for SettingsFile {
     }
 }
 
+use picker_keys::{classify, PickerKey};
 use theme::{format_theme_label, Theme};
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -614,6 +616,9 @@ struct App {
     selected_visible: usize,
     selected_action: Action,
     filter: String,
+    /// Filter line has the keyboard: printable keys are text, not shortcuts.
+    /// Always true while `filter` is non-empty.
+    filter_open: bool,
     offset: usize,
     hitboxes: UiHitboxes,
     /// Ephemeral footer flash for side actions (copy, open, errors).
@@ -670,6 +675,7 @@ impl App {
             selected_visible: 0,
             selected_action: default_action,
             filter: String::new(),
+            filter_open: false,
             offset: 0,
             hitboxes: UiHitboxes::default(),
             status: None,
@@ -846,6 +852,7 @@ impl App {
 
     fn select_repo_by_path(&mut self, path: &Path) {
         self.filter.clear();
+        self.filter_open = false;
         self.refresh_repos();
         if let Some((vis_i, _)) = self
             .visible_repos
@@ -1292,6 +1299,7 @@ impl App {
         if value.is_control() {
             return;
         }
+        self.filter_open = true;
         self.filter.push(value);
         self.apply_filter();
     }
@@ -1307,17 +1315,23 @@ impl App {
             changed = true;
         }
         if changed {
+            self.filter_open = true;
             self.apply_filter();
         }
     }
 
+    /// Backspace on an empty filter closes it.
     fn pop_filter_char(&mut self) {
-        self.filter.pop();
+        if self.filter.pop().is_none() {
+            self.filter_open = false;
+            return;
+        }
         self.apply_filter();
     }
 
     fn clear_filter(&mut self) {
         self.filter.clear();
+        self.filter_open = false;
         self.apply_filter();
     }
 
@@ -1798,7 +1812,7 @@ fn run_app(
 
                 match key.code {
                 KeyCode::Esc => {
-                    if app.filter.is_empty() {
+                    if !app.filter_open {
                         return Ok(None);
                     }
                     app.clear_filter();
@@ -1822,55 +1836,50 @@ fn run_app(
                 KeyCode::Up => app.select_previous_repo(),
                 KeyCode::Right | KeyCode::Tab => app.select_next_action(),
                 KeyCode::Left | KeyCode::BackTab => app.select_previous_action(),
-                KeyCode::Char(value @ '1'..='9') => {
-                    app.select_action_by_number(value.to_digit(10).unwrap_or(0) as u8);
-                    if app.selected_action != Action::Shell && !app.selected_action.is_available()
-                    {
-                        app.start_install(app.selected_action);
+                KeyCode::Char(value) => match classify(app.filter_open, value) {
+                    PickerKey::OpenFilter => {
+                        app.clear_status();
+                        app.filter_open = true;
                     }
-                }
-                KeyCode::Char(' ') if app.filter.is_empty() => {
-                    app.clear_status();
-                    app.toggle_favorite_selected();
-                }
-                KeyCode::Char('.') if app.filter.is_empty() => {
-                    app.clear_status();
-                    if let Some(launch) = app.state.continue_last() {
-                        app.prepare_launch(&launch);
-                        app.paint_liftoff(&launch);
-                        draw_app_frame(terminal, app)?;
-                        return Ok(Some(launch));
+                    PickerKey::Text(c) => {
+                        app.clear_status();
+                        app.push_filter_char(c);
                     }
-                    app.set_status("no last session — open something with enter first");
-                }
-                KeyCode::Char('?') if app.filter.is_empty() => {
-                    app.help_open = true;
-                }
-                KeyCode::Char('s') | KeyCode::Char('S') if app.filter.is_empty() => {
-                    app.help_open = false;
-                    app.screen = Screen::Settings;
-                    app.settings_selected = 0;
-                    app.clear_status();
-                }
-                KeyCode::Char('n') | KeyCode::Char('N') if app.filter.is_empty() => {
-                    app.open_new_project();
-                }
-                KeyCode::Char('e') | KeyCode::Char('E') if app.filter.is_empty() => {
-                    app.run_side_action(SideAction::Editor);
-                }
-                KeyCode::Char('f') | KeyCode::Char('F') if app.filter.is_empty() => {
-                    app.run_side_action(SideAction::Finder);
-                }
-                KeyCode::Char('c') | KeyCode::Char('C') if app.filter.is_empty() => {
-                    app.run_side_action(SideAction::CopyPath);
-                }
-                KeyCode::Char('g') | KeyCode::Char('G') if app.filter.is_empty() => {
-                    app.run_side_action(SideAction::GitHub);
-                }
-                KeyCode::Char(value) => {
-                    app.clear_status();
-                    app.push_filter_char(value);
-                }
+                    PickerKey::Agent(number) => {
+                        app.select_action_by_number(number);
+                        if app.selected_action != Action::Shell
+                            && !app.selected_action.is_available()
+                        {
+                            app.start_install(app.selected_action);
+                        }
+                    }
+                    PickerKey::Favorite => {
+                        app.clear_status();
+                        app.toggle_favorite_selected();
+                    }
+                    PickerKey::Resume => {
+                        app.clear_status();
+                        if let Some(launch) = app.state.continue_last() {
+                            app.prepare_launch(&launch);
+                            app.paint_liftoff(&launch);
+                            draw_app_frame(terminal, app)?;
+                            return Ok(Some(launch));
+                        }
+                        app.set_status("no last session — open something with enter first");
+                    }
+                    PickerKey::Help => app.help_open = true,
+                    PickerKey::Settings => {
+                        app.help_open = false;
+                        app.screen = Screen::Settings;
+                        app.settings_selected = 0;
+                        app.clear_status();
+                    }
+                    PickerKey::NewProject => app.open_new_project(),
+                    PickerKey::Editor => app.run_side_action(SideAction::Editor),
+                    PickerKey::Finder => app.run_side_action(SideAction::Finder),
+                    PickerKey::CopyPath => app.run_side_action(SideAction::CopyPath),
+                    PickerKey::GitHub => app.run_side_action(SideAction::GitHub),
+                },
                 _ => {}
             }
             }
@@ -2092,6 +2101,8 @@ fn draw(frame: &mut Frame<'_>, app: &mut App) {
         Span::styled(" ★  ", Style::default().fg(t.dim)),
         Span::styled("1-9", Style::default().fg(t.key)),
         Span::styled(" agent  ", Style::default().fg(t.dim)),
+        Span::styled("/", Style::default().fg(t.key)),
+        Span::styled(" filter  ", Style::default().fg(t.dim)),
         Span::styled("n", Style::default().fg(t.key)),
         Span::styled(" new  ", Style::default().fg(t.dim)),
         Span::styled("s", Style::default().fg(t.key)),
@@ -2245,7 +2256,7 @@ fn draw_actions(frame: &mut Frame<'_>, app: &mut App, area: Rect, t: Theme) {
 
 fn draw_filter(frame: &mut Frame<'_>, app: &App, area: Rect, t: Theme) {
     let w = area.width as usize;
-    if app.filter.is_empty() {
+    if !app.filter_open {
         frame.render_widget(
             Paragraph::new(Line::from(Span::styled(
                 pad_line("/ type to filter", w),
@@ -3167,7 +3178,7 @@ fn draw_help_overlay(frame: &mut Frame<'_>, _app: &App) {
         "1-9          pick agent chip",
         "n            new project",
         "s            settings",
-        "type         filter by name or path · esc clears",
+        "/            filter by name or path · esc closes",
         "e            open in editor (Default IDE)",
         "f            reveal in Finder",
         "c            copy workspace path",

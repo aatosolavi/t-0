@@ -67,8 +67,8 @@ Expect `t0` on PATH and HTTP **200** when the service is up.
 |--------|-----|
 | Open terminal | https://t0.localhost (fallback http://127.0.0.1:4321) |
 | Pick repo + agent | `t0` in any terminal |
-| Resume last | `.` in the launcher (filter empty) |
-| Favorite | `space` (filter empty) — `★` section at top |
+| Resume last | `.` in the launcher (filter closed) |
+| Favorite | `space` (filter closed) — `★` section at top |
 | New project | `n` — scaffold + optional headless agent init |
 | Settings | `s` — splash, default agent, IDE, theme, workspace root |
 | Help overlay | `?` |

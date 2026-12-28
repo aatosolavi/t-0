@@ -97,14 +97,14 @@ Selection: full-width surface + `▌` accent bar. Paint lists workspaces first; 
 | Key | Action |
 |---|---|
 | `enter` | Open selected workspace with agent |
-| `.` | Resume last workspace + agent (filter empty) |
-| `space` | Toggle favorite `★` (filter empty) |
+| `.` | Resume last workspace + agent (filter closed) |
+| `space` | Toggle favorite `★` (filter closed) |
 | `1`–`9` | Pick agent chip |
 | `n` | **New Project** — scaffold + optional headless agent init (stays in TUI; job bar streams init) |
 | `s` | Settings — splash, default agent, IDE for `e`, UI theme, workspace root |
 | `?` | Full keymap overlay |
-| type | Filter by name/path; `esc` clears filter, then closes launcher |
-| `e` / `f` / `c` / `g` | IDE / Finder / copy path / open origin (filter empty) |
+| `/` | Filter by name/path (every key is text); `esc` closes filter, then closes launcher |
+| `e` / `f` / `c` / `g` | IDE / Finder / copy path / open origin (filter closed) |
 
 App chip **Cursor** launches the **Cursor Agent** CLI (`agent` / `cursor-agent`). The shell command `cursor` on many installs is only a shim and does not open the IDE. Full map: [launcher-ratatui/README.md](../terminal/launcher-ratatui/README.md).
 
@@ -123,8 +123,8 @@ Stored in `$MC_DATA_DIR/launcher-state.json`:
 | Key | Behavior |
 |---|---|
 | (auto) | Last agent per workspace — re-selects when you highlight a repo |
-| `space` | Toggle favorite (filter must be empty); favorites sort first with `★` |
-| `.` | Continue last workspace + agent (filter must be empty) |
+| `space` | Toggle favorite (filter must be closed); favorites sort first with `★` |
+| `.` | Continue last workspace + agent (filter must be closed) |
 
 ## Branding
 
@@ -141,7 +141,7 @@ Recents still also write:
 $MC_DATA_DIR/recent-workspaces.txt
 ```
 
-Typing normal characters filters workspace names and paths live. `Backspace` edits the filter, and `Esc` clears the filter before closing the launcher. From a shell, run `t0` to open T-0 again.
+`/` opens the filter, which matches workspace names and paths live. While it is open every printable key is text, so names like `concierge` or `web-2` work. `Backspace` edits the filter, and `Esc` closes it before closing the launcher. From a shell, run `t0` to open T-0 again.
 
 `?cwd=/absolute/path` still bypasses the launcher and starts a shell directly in that path. That keeps direct deep links useful.
 
