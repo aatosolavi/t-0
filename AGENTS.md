@@ -40,7 +40,7 @@ cargo test --manifest-path terminal/launcher-ratatui/Cargo.toml
 
 ## Launcher list sections (order)
 
-★ favorites → recent → last → root → scan under workspace root (label = root path). Keys: enter open, `.` resume, space favorite, 1–9 agent, n new project, s settings, ? help, type to filter.
+★ favorites → recent → last → root → scan under workspace root (label = root path). Keys: enter open, `.` resume, space favorite, 1–9 agent, n new project, s settings, ? help, `/` filter (every key is text while open).
 
 ## Conventions
 

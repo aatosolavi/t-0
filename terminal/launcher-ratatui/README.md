@@ -46,9 +46,9 @@ Selection is a full-width surface with a `▌` accent bar. Workspaces paint firs
 
 ## Controls
 
-- type characters: filter workspaces by name or path
-- `backspace`: edit filter
-- `esc`: clear filter, or close launcher when filter is empty
+- `/`: open the filter (name or path); every printable key is then text, including digits and shortcut letters. Letters that aren't shortcuts also start it
+- `backspace`: edit filter; on an empty filter, closes it
+- `esc`: clear and close filter, or close launcher when the filter is closed
 - `up/down`: choose workspace
 - `tab` or `left/right`: choose app
 - `1`: Claude
@@ -61,15 +61,16 @@ Selection is a full-width surface with a `▌` accent bar. Workspaces paint firs
 - `8`: Amp
 - `9`: Shell
 - `enter`: open
-- `.` (filter empty): resume last workspace + agent
-- `space` (filter empty): toggle favorite (`★` at top)
-- `?` (filter empty): keymap overlay
-- `e` (filter empty): open folder in **Cursor.app / IDE** (not the agent)
-- `f` (filter empty): open in Finder
-- `c` (filter empty): copy path
-- `g` (filter empty): open GitHub / origin remote
-- `s` (filter empty): settings (splash, default agent, default IDE for `e`, UI theme, workspace root)
-- `n` (filter empty): **new project** popup — name, parent, template, init agent, multi-line notes; scaffolds a git repo then runs **headless init in the background** (you stay in the pad; live output streams into a bar under the panel). Harness-neutral recipes for Grok, Codex, Claude, Pi, Amp, Devin, Droid, Cursor. Notes: **Shift+Enter** inserts newline; plain **Enter** advances fields. Create with the **Create** row, or **Ctrl+Enter (in T-0’s browser terminal)**. **Shift+Up** leaves long notes without scrolling. Word/line: **Opt+Backspace** / **Ctrl+W**, **Ctrl+U**. Elevated agents show **full tools**. `MC_INIT_DRY_RUN=1` prints the would-be command instead of spawning.
+- number keys pick an app only while the filter is closed
+- `.` (filter closed): resume last workspace + agent
+- `space` (filter closed): toggle favorite (`★` at top)
+- `?` (filter closed): keymap overlay
+- `e` (filter closed): open folder in **Cursor.app / IDE** (not the agent)
+- `f` (filter closed): open in Finder
+- `c` (filter closed): copy path
+- `g` (filter closed): open GitHub / origin remote
+- `s` (filter closed): settings (splash, default agent, default IDE for `e`, UI theme, workspace root)
+- `n` (filter closed): **new project** popup — name, parent, template, init agent, multi-line notes; scaffolds a git repo then runs **headless init in the background** (you stay in the pad; live output streams into a bar under the panel). Harness-neutral recipes for Grok, Codex, Claude, Pi, Amp, Devin, Droid, Cursor. Notes: **Shift+Enter** inserts newline; plain **Enter** advances fields. Create with the **Create** row, or **Ctrl+Enter (in T-0’s browser terminal)**. **Shift+Up** leaves long notes without scrolling. Word/line: **Opt+Backspace** / **Ctrl+W**, **Ctrl+U**. Elevated agents show **full tools**. `MC_INIT_DRY_RUN=1` prints the would-be command instead of spawning.
 - rows show git branch (`*` dirty, `↑N` ahead) and remembered agent
 - mouse wheel: move through workspaces
 - click an app name: choose app
